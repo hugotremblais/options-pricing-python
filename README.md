@@ -1,7 +1,7 @@
 # Options pricing in Python
 
 <p align="center">
-  <img src="figures/volatility_surface.png" alt="Implied volatility surface of SPY" width="720">
+  <img src="figures/volatility_surface.png" alt="Implied volatility surface of SPY" width="608">
 </p>
 
 <p align="center"><em>Implied volatility of SPY, built from 1,702 option quotes on 14 expiries. Market close of 18 December 2026.</em></p>
@@ -37,7 +37,7 @@ This project turns market option quotes into an implied volatility surface, then
 | Inversion | Bisection between 0.001% and 300%, down to a price error of 1e-8 | The price always rises with volatility, so bisection always converges. Newton's method divides by vega, which is almost zero far from the money |
 | Outliers | Volatilities below 5% or above 60% are dropped | Such values usually come from bad quotes |
 | Strike axis | Moneyness K/S | Surfaces built on different days can be compared |
-| Interpolation | Cubic between the quotes, nothing outside them | The surface stays inside the range quoted by the market |
+| Interpolation | Cubic between the quotes, nearest quote where there are none | A complete surface over the whole range |
 
 The arbitrage bounds, with S the spot, K the strike, r the rate and T the maturity:
 
@@ -53,7 +53,8 @@ put:   max(K * exp(-r*T) - S, 0)  <  price  <  K * exp(-r*T)
 3. **Early exercise.** SPY options are American, while Black-Scholes prices European options. Using out-of-the-money options reduces the error but does not remove it.
 4. **Data.** One snapshot from Yahoo Finance, with no filter on volume or open interest. The spot and the option quotes may not be taken at exactly the same time.
 5. **Arbitrage between quotes.** Each quote is checked alone. Nothing guarantees that the interpolated surface is free of arbitrage between strikes or between maturities.
-6. **Structured products.** The autocall uses a flat 20% volatility, although its protection barrier is at 60% of the initial level, where the skew matters most. The worst-of uses historical volatilities and correlations, not implied ones. Dividends and issuer credit risk are ignored.
+6. **Areas without quotes.** About 11% of the surface has no quote, mostly far strikes at short maturities. It takes the value of the nearest quote, which makes the steps along the edges.
+7. **Structured products.** The autocall uses a flat 20% volatility, although its protection barrier is at 60% of the initial level, where the skew matters most. The worst-of uses historical volatilities and correlations, not implied ones. Dividends and issuer credit risk are ignored.
 
 ## Next steps
 
